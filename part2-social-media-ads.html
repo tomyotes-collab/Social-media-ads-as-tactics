@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Part 2: Social Media Advertising — MKTG 1419 Week 8</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0f172a;
+    --bg: #f0f4ff;
+    --card: #ffffff;
+    --accent: #4f46e5;
+    --accent2: #06b6d4;
+    --muted: #64748b;
+    --success: #22c55e;
+    --fail: #ef4444;
+  }
+
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+
+  header {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%);
+    color: #fff;
+    padding: 3rem 2rem 2.5rem;
+    text-align: center;
+  }
+  header .eyebrow { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: #a5b4fc; margin-bottom: 0.6rem; }
+  header h1 { font-family: 'DM Serif Display', serif; font-size: clamp(1.9rem, 5vw, 3rem); line-height: 1.1; }
+  header h1 em { color: #67e8f9; font-style: normal; }
+  header p { margin-top: 0.9rem; color: #c7d2fe; font-size: 0.95rem; max-width: 520px; margin-inline: auto; }
+
+  .container { max-width: 820px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+  .section-label {
+    font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+    margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: #dde4f0; }
+
+  /* WHY EFFICIENT */
+  .why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2.5rem; }
+  .why-card { background: var(--card); border-radius: 12px; padding: 1.3rem; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+  .why-card .icon { font-size: 1.6rem; margin-bottom: 0.5rem; }
+  .why-card h3 { font-size: 0.93rem; font-weight: 700; margin-bottom: 0.35rem; }
+  .why-card p { font-size: 0.83rem; color: var(--muted); }
+
+  /* AD FORMATS REVEAL */
+  .formats-section { margin-bottom: 2.5rem; }
+  .formats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+  @media(max-width: 600px) { .formats-grid { grid-template-columns: repeat(2,1fr); } }
+
+  .format-flip {
+    perspective: 800px;
+    height: 130px;
+    cursor: pointer;
+  }
+  .format-flip-inner {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.5s;
+    border-radius: 12px;
+  }
+  .format-flip.flipped .format-flip-inner { transform: rotateY(180deg); }
+
+  .format-front, .format-back {
+    position: absolute; inset: 0; border-radius: 12px;
+    backface-visibility: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 0.8rem; text-align: center;
+  }
+  .format-front {
+    background: var(--accent);
+    color: #fff;
+  }
+  .format-front .f-icon { font-size: 1.8rem; margin-bottom: 0.4rem; }
+  .format-front h4 { font-size: 0.88rem; font-weight: 700; }
+
+  .format-back {
+    background: var(--card);
+    color: var(--ink);
+    transform: rotateY(180deg);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  .format-back p { font-size: 0.78rem; color: var(--muted); }
+  .format-back strong { display: block; font-size: 0.82rem; margin-bottom: 0.3rem; color: var(--ink); }
+
+  .flip-hint { font-size: 0.78rem; color: var(--muted); text-align: center; margin-top: 0.6rem; margin-bottom: 1.6rem; }
+
+  /* TARGETING TYPES */
+  .targeting-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2.5rem; }
+  @media(max-width:560px) { .targeting-grid { grid-template-columns: 1fr; } }
+  .targeting-card { background: var(--card); border-radius: 12px; padding: 1.3rem; box-shadow: 0 1px 4px rgba(0,0,0,0.07); border-left: 4px solid var(--accent2); }
+  .targeting-card h3 { font-size: 0.92rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .targeting-card p { font-size: 0.83rem; color: var(--muted); }
+  .targeting-card .eg { font-size: 0.76rem; background: #f0f4ff; border-radius: 6px; padding: 0.3rem 0.6rem; margin-top: 0.6rem; display: inline-block; color: var(--accent); font-weight: 600; }
+
+  /* ── ACTIVITY: Match the Ad ── */
+  .activity-box { background: var(--ink); color: #fff; border-radius: 16px; padding: 2rem; margin-top: 2rem; }
+  .activity-box h2 { font-family: 'DM Serif Display', serif; font-size: 1.5rem; margin-bottom: 0.3rem; }
+  .activity-box .sub { color: #94a3b8; font-size: 0.86rem; margin-bottom: 1.6rem; }
+
+  /* Match pairs */
+  .match-container { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  @media(max-width:560px) { .match-container { grid-template-columns: 1fr; } }
+
+  .match-col h4 { font-size: 0.73rem; letter-spacing: 0.1em; text-transform: uppercase; color: #64748b; margin-bottom: 0.8rem; }
+
+  .scenario-card {
+    background: #1e293b;
+    border: 2px solid #334155;
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    user-select: none;
+  }
+  .scenario-card:hover { border-color: #6366f1; }
+  .scenario-card.selected { border-color: #818cf8; background: #1a1f3a; }
+  .scenario-card.matched-ok { border-color: #22c55e; background: rgba(34,197,94,0.12); cursor: default; }
+  .scenario-card.matched-err { border-color: #ef4444; animation: shake 0.3s; }
+
+  .ad-type-card {
+    background: #0f172a;
+    border: 2px solid #1e293b;
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    user-select: none;
+    font-weight: 600;
+    color: #e2e8f0;
+  }
+  .ad-type-card:hover { border-color: #6366f1; }
+  .ad-type-card.target-selected { border-color: #818cf8; background: #1a1f3a; }
+  .ad-type-card.matched-ok { border-color: #22c55e; background: rgba(34,197,94,0.12); cursor: default; }
+
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)}
+  }
+
+  .match-feedback { margin-top: 1.2rem; font-size: 0.88rem; min-height: 1.4rem; }
+  .fb-ok { color: #86efac; }
+  .fb-err { color: #fca5a5; }
+
+  .reset-btn {
+    margin-top: 1rem;
+    background: transparent; color: #94a3b8; border: 1px solid #334155;
+    border-radius: 8px; padding: 0.55rem 1.1rem; font-size: 0.85rem;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">MKTG 1419 · Week 8 · Part 2 of 3</div>
+  <h1>Social Media <em>Advertising</em> as a Tactic</h1>
+  <p>When to use paid ads, what formats exist, and how AI is changing targeting — then test your knowledge with a matching activity.</p>
+</header>
+
+<div class="container">
+
+  <!-- WHY ADS ARE EFFICIENT -->
+  <div class="concept-section" style="margin-bottom:2.5rem;">
+    <div class="section-label">Why social media ads work better than traditional ads</div>
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="icon">⚡</div>
+        <h3>Fast dissemination</h3>
+        <p>Information spreads instantly to a large audience — no lead time, no print run.</p>
+      </div>
+      <div class="why-card">
+        <div class="icon">🎮</div>
+        <h3>Interaction formats</h3>
+        <p>Users can fill forms, play games, or swipe carousels inside the ad itself.</p>
+      </div>
+      <div class="why-card">
+        <div class="icon">🎯</div>
+        <h3>Niche targeting</h3>
+        <p>Reach exactly the right person: geography, age, interests, behaviours, lookalike audiences.</p>
+      </div>
+      <div class="why-card">
+        <div class="icon">📊</div>
+        <h3>Measurable ROI</h3>
+        <p>Every click, impression, and conversion is tracked — adjust spend in real time.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- AD FORMATS (flip cards) -->
+  <div class="formats-section">
+    <div class="section-label">8 core online ad formats — tap a card to see how it's used</div>
+    <div class="formats-grid">
+      <div class="format-flip" onclick="this.classList.toggle('flipped')">
+        <div class="format-flip-inner">
+          <div class="format-front"><div class="f-icon">💬</div><h4>Text Ads</h4></div>
+          <div class="format-back"><strong>Text Ads</strong><p>Simple copy-only ads — used on Google Search or LinkedIn sidebar. Cheap, high-intent reach.</p></div>
+        </div>
+      </div>
+      <div class="format-flip" onclick="this.classList.toggle('flipped')">
+        <div class="format-flip-inner">
+          <div class="format-front"><div class="f-icon">🖼️</div><h4>Image Ads</h4></div>
+          <div class="format-back"><strong>Image Ads</strong><p>A single static visual. Best for clear product shots or bold brand statements. Used widely on Meta & Twitter.</p></div>
+        </div>
+      </div>
+      <div class="format-flip" onclick="this.classList.toggle('flipped')">
+        <div class="format-flip-inner">
+          <div class="format-front"><div class="f-icon">🎥</div><h4>Video Ads</h4></div>
+          <div class="format-back"><strong>Video Ads</strong><p>Highest engagement. 6-sec bumpers for awareness; 15–30 sec for storytelling. TikTok, YouTube, Instagram Reels.</p></div>
+        </div>
+      </div>
+      <div class="format-flip" onclick="this.classList.toggle('flipped')">
+        <div class="format-flip-inner">
+          <div class="format-front"><div class="f-icon">🔄</div><h4>Carousel Ads</h4></div>
+          <div class="format-back"><strong>Carousel Ads</strong><p>Multiple swipeable images or videos. Great for showcasing product ranges or a step-by-step story.</p></div>
+        </div>
+      </div>
+      <div class="format-flip" onclick="this.classList.toggle('flipped')">
+        <div class="format-flip-inner">
+          <div class="format-front"><div class="f-icon">📋</div><h4>Lead Form Ads</h4></div>
+          <div class="format-back"><strong>Lead Form Ads</strong><p>Pre-filled forms inside the platform. Users sign up without leaving the app — ideal for B2B or event registrations.</p></div>
+        </div>
+      </div>
+      <div class="format-flip" onclick="this.classList.toggle('flipped')">
+        <div class="format-flip-inner">
+          <div class="format-front"><div class="f-icon">🛍️</div><h4>Product Ads</h4></div>
+          <div class="format-back"><strong>Product Ads</strong><p>Dynamic product feed pulls items from your catalogue. Automatically shown to users who browsed similar products.</p></div>
+        </div>
+      </div>
+      <div class="format-flip" onclick="this.classList.toggle('flipped')">
+        <div class="format-flip-inner">
+          <div class="format-front"><div class="f-icon">📦</div><h4>Collection Ads</h4></div>
+          <div class="format-back"><strong>Collection Ads</strong><p>A hero video + product grid below. Opens an instant storefront. Meta's top format for e-commerce.</p></div>
+        </div>
+      </div>
+      <div class="format-flip" onclick="this.classList.toggle('flipped')">
+        <div class="format-flip-inner">
+          <div class="format-front"><div class="f-icon">🕹️</div><h4>Interactive Ads</h4></div>
+          <div class="format-back"><strong>Interactive Ads</strong><p>Polls, playable mini-games, AR try-on experiences. Higher dwell time and recall. TikTok Branded Effects.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="flip-hint">👆 Tap any card to flip</div>
+  </div>
+
+  <!-- TARGETING TYPES -->
+  <div style="margin-bottom:2.5rem;">
+    <div class="section-label">Two families of ad targeting</div>
+    <div class="targeting-grid">
+      <div class="targeting-card">
+        <h3>Page-based targeting</h3>
+        <p>Targeting linked to the web page or app that displays the ad — independent of who the viewer is.</p>
+        <span class="eg">🌐 Contextual / content targeting — sports drink ad on fitness blog</span><br>
+        <span class="eg">⏰ Prime-time targeting — appear during peak hours</span>
+      </div>
+      <div class="targeting-card">
+        <h3>Profile-based targeting</h3>
+        <p>Targeting based on the social media profile or browsing data of the person seeing the ad.</p>
+        <span class="eg">👤 Sociodemographic — women 25–34 in HCMC</span><br>
+        <span class="eg">📍 Geo targeting — within 5 km of a store</span><br>
+        <span class="eg">🔁 Behavioural — retargeting past website visitors</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVITY: Match scenario → ad type -->
+  <div class="activity-box">
+    <h2>Match the Scenario 🎯</h2>
+    <div class="sub">Click a scenario on the left, then click the best ad format on the right. Match all 5 pairs to win.</div>
+
+    <div class="match-container">
+      <div class="match-col">
+        <h4>Business scenario</h4>
+        <div class="scenario-card" data-id="1" onclick="selectScenario(this)">A fashion brand wants to show 6 different handbag styles in one ad so users can browse without leaving Instagram.</div>
+        <div class="scenario-card" data-id="2" onclick="selectScenario(this)">A gym wants nearby residents (within 3 km) to book a free trial class — they want email addresses directly from the ad.</div>
+        <div class="scenario-card" data-id="3" onclick="selectScenario(this)">A skincare startup wants to let TikTok users virtually "try on" their foundation shades before buying.</div>
+        <div class="scenario-card" data-id="4" onclick="selectScenario(this)">A coffee chain wants to re-engage users who visited their website but didn't purchase — showing the exact product they viewed.</div>
+        <div class="scenario-card" data-id="5" onclick="selectScenario(this)">A non-profit wants to tell a moving 45-second story about a family they helped, to build donor trust on Facebook.</div>
+      </div>
+
+      <div class="match-col">
+        <h4>Best ad format</h4>
+        <div class="ad-type-card" data-id="3" onclick="selectTarget(this)">🕹️ Interactive / AR Ad</div>
+        <div class="ad-type-card" data-id="1" onclick="selectTarget(this)">🔄 Carousel Ad</div>
+        <div class="ad-type-card" data-id="5" onclick="selectTarget(this)">🎥 Video Ad</div>
+        <div class="ad-type-card" data-id="4" onclick="selectTarget(this)">🛍️ Dynamic Product Ad</div>
+        <div class="ad-type-card" data-id="2" onclick="selectTarget(this)">📋 Lead Form Ad</div>
+      </div>
+    </div>
+
+    <div class="match-feedback" id="match-feedback"></div>
+    <button class="reset-btn" onclick="resetMatch()">Reset activity</button>
+  </div>
+
+</div>
+
+<script>
+let selectedScenario = null;
+let matched = new Set();
+
+function selectScenario(card) {
+  if (matched.has(card.dataset.id)) return;
+  document.querySelectorAll('.scenario-card:not(.matched-ok)').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  selectedScenario = card;
+  tryMatch();
+}
+
+function selectTarget(card) {
+  if (!selectedScenario) {
+    document.getElementById('match-feedback').textContent = '👈 Pick a scenario on the left first.';
+    document.getElementById('match-feedback').className = 'match-feedback fb-err';
+    return;
+  }
+  if (matched.has(card.dataset.id)) return;
+
+  const scenId = selectedScenario.dataset.id;
+  const targId = card.dataset.id;
+
+  if (scenId === targId) {
+    selectedScenario.classList.remove('selected');
+    selectedScenario.classList.add('matched-ok');
+    card.classList.remove('target-selected');
+    card.classList.add('matched-ok');
+    matched.add(scenId);
+    selectedScenario = null;
+
+    if (matched.size === 5) {
+      document.getElementById('match-feedback').textContent = '🎉 All 5 matched! You know your ad formats.';
+      document.getElementById('match-feedback').className = 'match-feedback fb-ok';
+    } else {
+      document.getElementById('match-feedback').textContent = `✅ Correct! ${5 - matched.size} pair(s) left.`;
+      document.getElementById('match-feedback').className = 'match-feedback fb-ok';
+    }
+  } else {
+    selectedScenario.classList.remove('selected');
+    selectedScenario.classList.add('matched-err');
+    setTimeout(() => selectedScenario && selectedScenario.classList.remove('matched-err'), 400);
+    selectedScenario = null;
+    document.getElementById('match-feedback').textContent = '❌ Not quite — try a different format for that scenario.';
+    document.getElementById('match-feedback').className = 'match-feedback fb-err';
+  }
+}
+
+function resetMatch() {
+  matched = new Set();
+  selectedScenario = null;
+  document.querySelectorAll('.scenario-card, .ad-type-card').forEach(c => {
+    c.classList.remove('selected','matched-ok','matched-err','target-selected');
+  });
+  document.getElementById('match-feedback').textContent = '';
+}
+</script>
+</body>
+</html>
